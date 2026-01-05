@@ -8,6 +8,7 @@
 
 class InputManager;
 class CSimpleSprite;
+class Collider;
 
 class Player : public Entity
 {
@@ -19,6 +20,10 @@ public:
     void Render() override;
     void Shutdown() override;
 
+    Collider* GetCollider() override { return m_collider; }
+    void OnCollision(Entity* other) override;
+
 private:
     CSimpleSprite* m_sprite = nullptr;
+    Collider* m_collider = nullptr;
 };

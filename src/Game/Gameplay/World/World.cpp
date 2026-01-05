@@ -3,21 +3,28 @@
 #include "World.h"
 
 #include "../Player/Player.h"
+#include "../Interactable/Interactable.h"
 #include "../../Core/UI/UIManager.h"
 #include "../../Core/UI/UIText.h"
 #include "../../Core/UI/UIButton.h"
 #include "../../Core/UI/UIPanel.h"
 #include "../../Core/UI/UIScreen.h"
 #include "../../Core/Input/InputManager.h"
+#include "../../Core/Collisions/CollisionManager.h"
 
 #include "../../Screens/MainMenu.h"
 #include "../../Screens/Options.h"
 
+// Enable this if we want to draw collision bounding boxes
+#define ENABLE_COLLISION_DEBUG_DRAW
 
 void World::Init()
 {
 	// Create a new player (will call Init inside)
 	player = spawnEntity<Player>();
+
+	// Create an interactable object
+	spawnEntity<Interactable>();
 
 	//------------------------------------------------------------------------
 	// EXAMPLE PANEL (TEXT & BUTTON)
@@ -75,6 +82,19 @@ void World::Update(const float deltaTime)
 			entity->Update(deltaTime, *input_manager);
 		}
 	}
+
+	// Handle collision entities after moved positions
+	CollisionManager::Update(m_entities);
+
+	// Clean up any dead entities
+	m_entities.erase(
+		std::remove_if(
+			m_entities.begin(),
+			m_entities.end(),
+			[](const std::unique_ptr<Entity>& entity) { return !entity->IsAlive(); }
+		),
+		m_entities.end()
+	);
 
 	//------------------------------------------------------------------------
 	// Sample Sound.
@@ -140,6 +160,10 @@ void World::Render()
 	// App::DrawTriangle(800.0f, 300.0f, 850.0f, 400.0f, 900.0f, 300.0f, 0.0f, 1.0f, 1.0f, true);
 
 	ui_manager->Draw();
+
+#ifdef ENABLE_COLLISION_DEBUG_DRAW
+	CollisionManager::DebugRender(m_entities);
+#endif
 }
 
 void World::Shutdown()

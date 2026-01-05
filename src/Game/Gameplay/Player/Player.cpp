@@ -2,8 +2,7 @@
 
 #include "Core/Constants.h"
 #include "Core/Input/InputManager.h"
-
-class CSimpleSprite;
+#include "Core/Collisions/Collider.h"
 
 void Player::Init()
 {
@@ -21,7 +20,12 @@ void Player::Init()
 	m_sprite->CreateAnimation(Constants::ANIM_RIGHT, animationSpeed, { 16,17,18,19,20,21,22,23 });
 	m_sprite->CreateAnimation(Constants::ANIM_FORWARDS, animationSpeed, { 24,25,26,27,28,29,30,31 });
 	m_sprite->SetScale(1.0f);
-	//------------------------------------------------------------------------ 
+	//------------------------------------------------------------------------
+
+	// Initialize collision properties
+	m_collider = new Collider();
+	m_collider->layer = CollisionLayer::Player;
+	m_collider->UpdateBoundsFromCSimpleSprite(*m_sprite);
 }
 
 void Player::Update(const float deltaTime, InputManager& inputManager)
@@ -77,6 +81,9 @@ void Player::Update(const float deltaTime, InputManager& inputManager)
 		{
 			m_sprite->SetAnimation(-1);
 		}
+
+		// Update the collision box
+		m_collider->UpdateBoundsFromCSimpleSprite(*m_sprite);
 	}
 }
 
@@ -93,5 +100,24 @@ void Player::Shutdown()
     //------------------------------------------------------------------------
 	// Example Sprite Code....
 	delete m_sprite;
+	delete m_collider;
 	//------------------------------------------------------------------------
+}
+
+void Player::OnCollision(Entity* other)
+{
+	// Get other collider. If no collider then do nothing here.
+	const Collider* otherCollider = other->GetCollider();
+	if (!otherCollider)
+	{
+		return;
+	}
+
+	// Check what the Player collided with and act accordingly
+	switch (otherCollider->layer)
+	{
+		// For now nothing happens, fill in as we go
+		default:
+			break;
+	}
 }
