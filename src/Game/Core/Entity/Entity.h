@@ -7,6 +7,7 @@
 #include <utility>
 
 class InputManager;
+class Collider;
 
 class Entity
 {
@@ -18,6 +19,11 @@ public:
     virtual void Render() {}
     virtual void Shutdown() {}
 
+    // If needed, child classes can override this to get collision awareness
+    virtual Collider* GetCollider() { return nullptr; }
+    virtual void OnCollision(Entity* other) {}
+
+    // Position and Velocity Getters/Setters
     const std::pair<float, float>& GetPosition() const;
     float GetXPos() const;
     float GetYPos() const;
